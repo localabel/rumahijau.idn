@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RumaHijau - Reboisasi Indonesia</title>
+    <!-- Leaflet CSS untuk peta -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Font Awesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Font Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #1B5E20;
+            --primary-medium: #2E7D32;
+            --primary-light: #4CAF50;
+            --secondary-dark: #5D4037;
+            --secondary-light: #8D6E63;
+            --accent: #FF9800;
+            --light-bg: #F1F8E9;
+            --white: #FFFFFF;
+            --text-dark: #1B1B1B;
+            --text-medium: #424242;
+            --text-light: #757575;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --border-radius: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            color: var(--text-medium);
+            background-color: var(--light-bg);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .logo i {
+            margin-right: 10px;
+            color: var(--primary-medium);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-medium);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-medium);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary-medium);
+            border: 2px solid var(--primary-medium);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary-medium);
+            color: var(--white);
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+            color: var(--white);
+        }
+
+        .btn-accent:hover {
+            background-color: #F57C00;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(27, 94, 32, 0.85), rgba(27, 94, 32, 0.9)), url('https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: var(--white);
+            padding: 100px 0;
+            text-align: center;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 50px;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            color: var(--white);
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .stat-item {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            min-width: 200px;
+        }
+
+        .stat-item .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Section Styling */
+        section {
+            margin-bottom: 80px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.2rem;
+            position: relative;
+        }
+
+        .section-title:after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 4px;
+            background-color: var(--primary-light);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Features Section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-card i {
+            font-size: 2.5rem;
+            color: var(--primary-medium);
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 15px;
+        }
+
+        /* Peta Interaktif */
+        .map-container {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        #interactiveMap {
+            height: 500px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+        }
+
+        .map-controls {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .map-btn {
+            padding: 10px 20px;
+            background-color: var(--primary-light);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .map-btn:hover {
+            background-color: var(--primary-medium);
+        }
+
+        .map-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: var(--border-radius);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            border-radius: 4px;
+        }
+
+        .critical {
+            background-color: #D32F2F;
+        }
+
+        .medium {
+            background-color: #FF9800;
+        }
+
+        .low {
+            background-color: #4CAF50;
+        }
+
+        .planted {
+            background-color: #1976D2;
+        }
+
+        /* Sale Section */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-img {
+            height: 180px;
+            background-color: #C8E6C9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--primary-dark);
+            font-size: 5rem;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-price {
+            color: var(--primary-medium);
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin: 10px 0;
+        }
+
+        /* Dashboard Section */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .dashboard-card {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-placeholder {
+            height: 200px;
+            background-color: #E8F5E9;
+            border-radius: var(--border-radius);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-light);
+            margin-top: 15px;
+        }
+
+        .financial-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .financial-stat {
+            text-align: center;
+        }
+
+        .financial-stat .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-medium);
+        }
+
+        /* Form Styling */
+        .form-container {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        /* Modal Location Info */
+        .location-info {
+            max-width: 300px;
+        }
+        
+        .location-info h3 {
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+        
+        .location-info p {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .location-info .highlight {
+            font-weight: 600;
+            color: var(--primary-medium);
+        }
+        
+        .location-info .btn {
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary-dark);
+            color: var(--white);
+            padding: 60px 0 30px;
+            margin-top: 80px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .footer-links h4 {
+            color: var(--white);
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: #C8E6C9;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--white);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #C8E6C9;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .form-container {
+                padding: 30px 20px;
+            }
+            
+            #interactiveMap {
+                height: 400px;
+            }
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <i class="fas fa-tree"></i>
+                    RumaHijau
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#home">Beranda</a></li>
+                    <li><a href="#education">Edukasi</a></li>
+                    <li><a href="#sale">Bibit Pohon</a></li>
+                    <li><a href="#gis">Peta Lahan Kritis</a></li>
+                    <li><a href="#transparency">Transparansi</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <button class="btn btn-secondary" id="loginBtn">Masuk</button>
+                    <button class="btn btn-primary" id="registerBtn">Daftar</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <h1>Selamatkan Hutan Indonesia Bersama Kami</h1>
+            <p>Setiap tahun, Indonesia kehilangan 1.1 juta hektar hutan. Bersama kita bisa mengembalikan kehijauan negeri ini melalui reboisasi yang terencana, transparan, dan partisipatif.</p>
+            <button class="btn btn-accent" style="font-size: 1.1rem; padding: 15px 30px;">Mulai Berpartisipasi <i class="fas fa-arrow-right"></i></button>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="number">1.1 Juta</span>
+                    <span>Hektar Hutan Hilang/Tahun</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number">125.000+</span>
+                    <span>Bibit Tertanam</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number">5.200+</span>
+                    <span>Relawan Aktif</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Education Section -->
+    <section id="education">
+        <div class="container">
+            <h2 class="section-title">Edukasi Penggundulan Hutan</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-fire"></i>
+                    <h3>Penyebab Utama</h3>
+                    <p>Perkebunan kelapa sawit, pertambangan, dan pembalakan liar menjadi penyebab utama hilangnya hutan Indonesia. Setiap jam, area hutan selamatkan 300 lapangan bola hilang.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-water"></i>
+                    <h3>Dampak Lingkungan</h3>
+                    <p>Penggundulan hutan menyebabkan banjir, longsor, hilangnya biodiversitas, dan perubahan iklim. 80% emisi gas rumah kaca Indonesia berasal dari deforestasi.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-seedling"></i>
+                    <h3>Solusi Reboisasi</h3>
+                    <p>Reboisasi terencana dengan pemilihan bibit yang tepat dapat memulihkan ekosistem dalam 10-20 tahun. Partisipasi masyarakat kunci kesuksesan program.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GIS Map Section -->
+    <section id="gis">
+        <div class="container">
+            <h2 class="section-title">Peta Interaktif Lahan Kritis</h2>
+            <div class="map-container">
+                <p>Peta ini menampilkan data lahan kritis di Indonesia berdasarkan citra satelit, laporan lapangan, dan input pengguna terverifikasi. Klik pada marker untuk melihat detail lokasi dan rekomendasi penanaman.</p>
+                
+                <!-- Peta Interaktif -->
+                <div id="interactiveMap"></div>
+                
+                <div class="map-controls">
+                    <button class="map-btn" id="showCritical">
+                        <i class="fas fa-fire"></i> Tampilkan Lahan Kritis
+                    </button>
+                    <button class="map-btn" id="showPlanted">
+                        <i class="fas fa-tree"></i> Tampilkan Area Tertanam
+                    </button>
+                    <button class="map-btn" id="resetMap">
+                        <i class="fas fa-sync-alt"></i> Reset Peta
+                    </button>
+                    <button class="map-btn" id="myLocation">
+                        <i class="fas fa-map-marker-alt"></i> Lokasi Saya
+                    </button>
+                </div>
+                
+                <div class="map-legend">
+                    <div class="legend-item">
+                        <div class="legend-color critical"></div>
+                        <span>Lahan Kritis (Prioritas Tinggi)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color medium"></div>
+                        <span>Lahan Sedang (Prioritas Menengah)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color low"></div>
+                        <span>Lahan Rendah (Prioritas Rendah)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color planted"></div>
+                        <span>Area Tertanam</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3><i class="fas fa-info-circle"></i> Informasi Detail</h3>
+                    <p>Setiap lokasi menyediakan informasi jenis tanah, curah hujan, kondisi ekosistem, dan rekomendasi jenis bibit yang sesuai.</p>
+                </div>
+                <div class="feature-card">
+                    <h3><i class="fas fa-users"></i> Partisipasi Masyarakat</h3>
+                    <p>Fitur "Adopsi Pohon" memungkinkan Anda memilih lokasi & jenis bibit. Pantau progress penanaman dengan foto dan laporan berkala.</p>
+                    <button class="btn btn-primary" style="margin-top: 15px;" id="adoptTreeBtn">Adopsi Pohon Sekarang</button>
+                </div>
+                <div class="feature-card">
+                    <h3><i class="fas fa-flag"></i> Laporan & Relawan</h3>
+                    <p>Daftar sebagai relawan reboisasi atau laporkan kondisi lahan di sekitar Anda. Setiap kontribusi akan mendapatkan sertifikat digital.</p>
+                    <button class="btn btn-secondary" style="margin-top: 15px;" id="reportBtn">Laporkan Lahan Kritis</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sale Section -->
+    <section id="sale">
+        <div class="container">
+            <h2 class="section-title">Toko Bibit Pohon</h2>
+            <p style="text-align: center; margin-bottom: 30px; max-width: 800px; margin-left: auto; margin-right: auto;">Pilih bibit pohon yang ingin Anda tanam. Setelah pembelian, bibit akan ditanam oleh tim kami di lokasi yang membutuhkan, dan Anda dapat melacak pertumbuhannya.</p>
+            
+            <div class="products-grid">
+                <div class="product-card">
+                    <div class="product-img">
+                        <i class="fas fa-tree"></i>
+                    </div>
+                    <div class="product-info">
+                        <h3>Mahoni</h3>
+                        <p>Pohon keras dengan kayu berkualitas tinggi, cocok untuk reboisasi lahan kritis.</p>
+                        <div class="product-price">Rp 15.000 / bibit</div>
+                        <button class="btn btn-primary btn-buy" data-product="Mahoni">Beli Sekarang</button>
+                    </div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-img">
+                        <i class="fas fa-tree"></i>
+                    </div>
+                    <div class="product-info">
+                        <h3>Jati</h3>
+                        <p>Pohon bernilai ekonomi tinggi, tumbuh baik di berbagai jenis tanah.</p>
+                        <div class="product-price">Rp 25.000 / bibit</div>
+                        <button class="btn btn-primary btn-buy" data-product="Jati">Beli Sekarang</button>
+                    </div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-img">
+                        <i class="fas fa-tree"></i>
+                    </div>
+                    <div class="product-info">
+                        <h3>Mangrove</h3>
+                        <p>Penting untuk ekosistem pesisir, mencegah abrasi dan menjaga biodiversitas.</p>
+                        <div class="product-price">Rp 10.000 / bibit</div>
+                        <button class="btn btn-primary btn-buy" data-product="Mangrove">Beli Sekarang</button>
+                    </div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-img">
+                        <i class="fas fa-tree"></i>
+                    </div>
+                    <div class="product-info">
+                        <h3>Sengon</h3>
+                        <p>Tumbuh cepat, cocok untuk reboisasi cepat dan penghijauan lahan terdegradasi.</p>
+                        <div class="product-price">Rp 8.000 / bibit</div>
+                        <button class="btn btn-primary btn-buy" data-product="Sengon">Beli Sekarang</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn btn-accent" style="padding: 15px 40px;">Lihat Semua Bibit <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transparency Dashboard -->
+    <section id="transparency">
+        <div class="container">
+            <h2 class="section-title">Dashboard Transparansi Anggaran</h2>
+            <p style="text-align: center; margin-bottom: 30px;">Semua penggunaan dana dapat dipantau secara real-time oleh publik untuk memastikan akuntabilitas dan transparansi.</p>
+            
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-money-bill-wave"></i> Laporan Anggaran</h3>
+                    <p>Pemasukan dan pengeluaran dana reboisasi updated per 30 April 2024</p>
+                    <div class="financial-stats">
+                        <div class="financial-stat">
+                            <div class="value">Rp 850jt</div>
+                            <div class="label">Pemasukan</div>
+                        </div>
+                        <div class="financial-stat">
+                            <div class="value">Rp 620jt</div>
+                            <div class="label">Pengeluaran</div>
+                        </div>
+                        <div class="financial-stat">
+                            <div class="value">Rp 230jt</div>
+                            <div class="label">Saldo</div>
+                        </div>
+                    </div>
+                    <div class="chart-placeholder">
+                        Grafik Aliran Keuangan
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-seedling"></i> Penggunaan Dana</h3>
+                    <p>Rincian penggunaan dana untuk kegiatan reboisasi</p>
+                    <div style="margin-top: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Bibit Pohon</span>
+                            <span>45%</span>
+                        </div>
+                        <div style="height: 10px; background-color: #E0E0E0; border-radius: 5px; overflow: hidden;">
+                            <div style="width: 45%; height: 100%; background-color: var(--primary-medium);"></div>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; margin-top: 15px;">
+                            <span>Distribusi & Logistik</span>
+                            <span>25%</span>
+                        </div>
+                        <div style="height: 10px; background-color: #E0E0E0; border-radius: 5px; overflow: hidden;">
+                            <div style="width: 25%; height: 100%; background-color: var(--primary-light);"></div>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; margin-top: 15px;">
+                            <span>Perawatan & Pemeliharaan</span>
+                            <span>20%</span>
+                        </div>
+                        <div style="height: 10px; background-color: #E0E0E0; border-radius: 5px; overflow: hidden;">
+                            <div style="width: 20%; height: 100%; background-color: var(--accent);"></div>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; margin-top: 15px;">
+                            <span>Operasional</span>
+                            <span>10%</span>
+                        </div>
+                        <div style="height: 10px; background-color: #E0E0E0; border-radius: 5px; overflow: hidden;">
+                            <div style="width: 10%; height: 100%; background-color: var(--secondary-light);"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-chart-line"></i> Pencapaian</h3>
+                    <p>Jumlah pohon tertanam vs anggaran yang digunakan</p>
+                    <div class="chart-placeholder" style="margin-top: 20px; height: 150px;">
+                        Grafik Pencapaian Penanaman
+                    </div>
+                    <div style="text-align: center; margin-top: 20px;">
+                        <div class="financial-stat">
+                            <div class="value">125.427</div>
+                            <div class="label">Pohon Tertanam</div>
+                        </div>
+                        <div class="financial-stat" style="margin-top: 15px;">
+                            <div class="value">Rp 4.950</div>
+                            <div class="label">Rata-rata biaya per pohon</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn btn-primary"><i class="fas fa-download"></i> Unduh Laporan Bulanan</button>
+                <button class="btn btn-secondary" style="margin-left: 15px;"><i class="fas fa-archive"></i> Arsip Laporan Tahunan</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-logo">
+                        <i class="fas fa-tree"></i> RumaHijau
+                    </div>
+                    <p>Platform reboisasi partisipatif dengan transparansi penuh. Bersama kita pulihkan hutan Indonesia untuk generasi mendatang.</p>
+                    <div style="margin-top: 20px;">
+                        <a href="#" style="color: white; margin-right: 15px; font-size: 1.3rem;"><i class="fab fa-facebook"></i></a>
+                        <a href="#" style="color: white; margin-right: 15px; font-size: 1.3rem;"><i class="fab fa-instagram"></i></a>
+                        <a href="#" style="color: white; margin-right: 15px; font-size: 1.3rem;"><i class="fab fa-twitter"></i></a>
+                        <a href="#" style="color: white; font-size: 1.3rem;"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Menu Cepat</h4>
+                    <ul>
+                        <li><a href="#home">Beranda</a></li>
+                        <li><a href="#education">Edukasi</a></li>
+                        <li><a href="#sale">Bibit Pohon</a></li>
+                        <li><a href="#gis">Peta Lahan Kritis</a></li>
+                        <li><a href="#transparency">Transparansi</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Kontak Kami</h4>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i>  Jakarta, Indonesia<//li>
+                        <li><i class="fab fa-instagram"></i> gosenusa.id</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2025 RumaHijau. Hak Cipta Dilindungi. Website ini adalah bagian dari inisiatif reboisasi nasional Indonesia.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 style="margin-bottom: 20px;">Masuk ke Akun Anda</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Kata Sandi</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Masuk</button>
+            </form>
+            <p style="text-align: center; margin-top: 20px;">Belum punya akun? <a href="#" id="switchToRegister" style="color: var(--primary-medium); font-weight: 600;">Daftar di sini</a></p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 style="margin-bottom: 20px;">Buat Akun Baru</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="fullname">Nama Lengkap</label>
+                    <input type="text" id="fullname" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Kata Sandi</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Konfirmasi Kata Sandi</label>
+                    <input type="password" id="confirmPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Daftar</button>
+            </form>
+            <p style="text-align: center; margin-top: 20px;">Sudah punya akun? <a href="#" id="switchToLogin" style="color: var(--primary-medium); font-weight: 600;">Masuk di sini</a></p>
+        </div>
+    </div>
+
+    <!-- Purchase Modal -->
+    <div class="modal" id="purchaseModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 style="margin-bottom: 20px;">Pembelian Bibit</h2>
+            <div id="purchaseDetails">
+                <!-- Details will be inserted by JavaScript -->
+            </div>
+            <form id="purchaseForm">
+                <div class="form-group">
+                    <label for="quantity">Jumlah Bibit</label>
+                    <input type="number" id="quantity" min="1" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="plantLocation">Lokasi Penanaman</label>
+                    <select id="plantLocation" required>
+                        <option value="">Pilih lokasi penanaman</option>
+                        <option value="kalimantan">Kalimantan Tengah (Lahan Kritis)</option>
+                        <option value="sumatera">Sumatera Selatan (Bekas Kebun)</option>
+                        <option value="sulawesi">Sulawesi Tengah (Lahan Terdegradasi)</option>
+                        <option value="java">Jawa Barat (Daerah Resapan Air)</option>
+                        <option value="papua">Papua (Kawasan Konservasi)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="paymentMethod">Metode Pembayaran</label>
+                    <select id="paymentMethod" required>
+                        <option value="">Pilih metode pembayaran</option>
+                        <option value="bank">Transfer Bank</option>
+                        <option value="ewallet">E-Wallet</option>
+                        <option value="creditcard">Kartu Kredit</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Lanjutkan Pembayaran</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Leaflet JS untuk peta -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // Inisialisasi Peta
+        let map;
+        let markers = [];
+        let criticalLayer;
+        let plantedLayer;
+        
+        function initMap() {
+            // Inisialisasi peta dengan view ke Indonesia
+            map = L.map('interactiveMap').setView([-2.5489, 118.0149], 5);
+            
+            // Tambahkan tile layer dari OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 18,
+            }).addTo(map);
+            
+            // Data lokasi lahan kritis di Indonesia
+            const criticalLands = [
+                {
+                    name: "Kalimantan Tengah",
+                    coords: [-2.2080, 113.9138],
+                    type: "critical",
+                    area: "850.000 ha",
+                    soil: "Tanah gambut",
+                    rainfall: "2800 mm/tahun",
+                    ecosystem: "Hutan gambut terdegradasi",
+                    recommendations: ["Mangrove", "Mahoni", "Sengon"],
+                    description: "Area bekas kebakaran hutan dan lahan gambut terdegradasi"
+                },
+                {
+                    name: "Sumatera Selatan",
+                    coords: [-3.3194, 103.9144],
+                    type: "critical",
+                    area: "420.000 ha",
+                    soil: "Tanah mineral",
+                    rainfall: "2400 mm/tahun",
+                    ecosystem: "Hutan dataran rendah terdegradasi",
+                    recommendations: ["Jati", "Mahoni", "Sengon"],
+                    description: "Lahan bekas perkebunan sawit ilegal"
+                },
+                {
+                    name: "Sulawesi Tengah",
+                    coords: [-1.4300, 121.4456],
+                    type: "medium",
+                    area: "310.000 ha",
+                    soil: "Tanah vulkanik",
+                    rainfall: "2000 mm/tahun",
+                    ecosystem: "Hutan pegunungan terdegradasi",
+                    recommendations: ["Jati", "Mahoni", "Pinus"],
+                    description: "Area pertambangan dan logging ilegal"
+                },
+                {
+                    name: "Jawa Barat",
+                    coords: [-6.9039, 107.6186],
+                    type: "medium",
+                    area: "180.000 ha",
+                    soil: "Tanah latosol",
+                    rainfall: "3500 mm/tahun",
+                    ecosystem: "Hutan tropis terdegradasi",
+                    recommendations: ["Sengon", "Mahoni", "Albasia"],
+                    description: "Daerah aliran sungai kritis"
+                },
+                {
+                    name: "Papua Barat",
+                    coords: [-1.8612, 133.0747],
+                    type: "low",
+                    area: "150.000 ha",
+                    soil: "Tanah aluvial",
+                    rainfall: "3000 mm/tahun",
+                    ecosystem: "Hutan hujan tropis terdegradasi",
+                    recommendations: ["Merbau", "Jati", "Mahoni"],
+                    description: "Area pembalakan liar terbatas"
+                },
+                {
+                    name: "Nusa Tenggara Timur",
+                    coords: [-8.6574, 121.0794],
+                    type: "critical",
+                    area: "290.000 ha",
+                    soil: "Tanah kapur",
+                    rainfall: "1500 mm/tahun",
+                    ecosystem: "Sabana terdegradasi",
+                    recommendations: ["Jati", "Cendana", "Mahoni"],
+                    description: "Lahan kering kritis akibat overgrazing"
+                },
+                {
+                    name: "Riau",
+                    coords: [0.2933, 101.7068],
+                    type: "critical",
+                    area: "560.000 ha",
+                    soil: "Tanah gambut",
+                    rainfall: "2600 mm/tahun",
+                    ecosystem: "Hutan gambut dalam",
+                    recommendations: ["Mangrove", "Meranti", "Ramin"],
+                    description: "Kebakaran hutan dan lahan gambut"
+                }
+            ];
+            
+            // Data area yang sudah ditanami
+            const plantedAreas = [
+                {
+                    name: "Program Reboisasi Kalimantan",
+                    coords: [-1.5, 114.0],
+                    trees: "45.000 pohon",
+                    year: "2023",
+                    species: "Mahoni, Sengon, Jati"
+                },
+                {
+                    name: "Penghijauan Sumatera",
+                    coords: [-2.5, 103.5],
+                    trees: "32.000 pohon",
+                    year: "2022-2023",
+                    species: "Mangrove, Mahoni"
+                },
+                {
+                    name: "Konservasi Jawa Barat",
+                    coords: [-7.0, 108.5],
+                    trees: "28.500 pohon",
+                    year: "2023",
+                    species: "Sengon, Albasia, Jati"
+                },
+                {
+                    name: "Restorasi Sulawesi",
+                    coords: [-1.0, 120.5],
+                    trees: "19.800 pohon",
+                    year: "2022",
+                    species: "Jati, Mahoni"
+                }
+            ];
+            
+            // Tambahkan marker untuk lahan kritis
+            criticalLands.forEach(location => {
+                let iconColor;
+                let iconType;
+                
+                switch(location.type) {
+                    case 'critical':
+                        iconColor = '#D32F2F';
+                        iconType = 'fire';
+                        break;
+                    case 'medium':
+                        iconColor = '#FF9800';
+                        iconType = 'exclamation-triangle';
+                        break;
+                    case 'low':
+                        iconColor = '#4CAF50';
+                        iconType = 'leaf';
+                        break;
+                }
+                
+                // Buat custom icon
+                const customIcon = L.divIcon({
+                    html: `<div style="background-color:${iconColor}; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:14px;">
+                              <i class="fas fa-${iconType}"></i>
+                           </div>`,
+                    className: 'custom-marker',
+                    iconSize: [30, 30],
+                    iconAnchor: [15, 15]
+                });
+                
+                const marker = L.marker(location.coords, { icon: customIcon })
+                    .addTo(map)
+                    .bindPopup(`
+                        <div class="location-info">
+                            <h3>${location.name}</h3>
+                            <p><span class="highlight">Status:</span> ${location.type === 'critical' ? 'Kritis' : location.type === 'medium' ? 'Sedang' : 'Rendah'}</p>
+                            <p><span class="highlight">Luas:</span> ${location.area}</p>
+                            <p><span class="highlight">Jenis Tanah:</span> ${location.soil}</p>
+                            <p><span class="highlight">Curah Hujan:</span> ${location.rainfall}</p>
+                            <p><span class="highlight">Rekomendasi Bibit:</span> ${location.recommendations.join(', ')}</p>
+                            <p>${location.description}</p>
+                            <button class="btn btn-primary adopt-location" data-location="${location.name}">Adopsi Lokasi Ini</button>
+                        </div>
+                    `);
+                
+                markers.push(marker);
+            });
+            
+            // Tambahkan marker untuk area yang sudah ditanami
+            plantedAreas.forEach(area => {
+                const plantedIcon = L.divIcon({
+                    html: `<div style="background-color:#1976D2; width:25px; height:25px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:12px;">
+                              <i class="fas fa-tree"></i>
+                           </div>`,
+                    className: 'planted-marker',
+                    iconSize: [25, 25],
+                    iconAnchor: [12, 12]
+                });
+                
+                const marker = L.marker(area.coords, { icon: plantedIcon })
+                    .addTo(map)
+                    .bindPopup(`
+                        <div class="location-info">
+                            <h3>${area.name}</h3>
+                            <p><span class="highlight">Pohon Tertanam:</span> ${area.trees}</p>
+                            <p><span class="highlight">Tahun:</span> ${area.year}</p>
+                            <p><span class="highlight">Jenis Pohon:</span> ${area.species}</p>
+                            <button class="btn btn-secondary view-details">Lihat Detail Progress</button>
+                        </div>
+                    `);
+                
+                markers.push(marker);
+            });
+            
+            // Tambahkan layer kelompok untuk kontrol
+            criticalLayer = L.layerGroup(markers.filter(m => m.options.icon.options.html.includes('fire') || 
+                                                          m.options.icon.options.html.includes('exclamation-triangle') ||
+                                                          m.options.icon.options.html.includes('leaf')));
+            
+            plantedLayer = L.layerGroup(markers.filter(m => m.options.icon.options.html.includes('tree')));
+        }
+        
+        // Inisialisasi peta setelah halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+            
+            // Kontrol peta
+            document.getElementById('showCritical').addEventListener('click', function() {
+                map.eachLayer(function(layer) {
+                    if (layer instanceof L.Marker) {
+                        const html = layer.options.icon.options.html;
+                        if (html.includes('fire') || html.includes('exclamation-triangle') || html.includes('leaf')) {
+                            layer.addTo(map);
+                        }
+                    }
+                });
+            });
+            
+            document.getElementById('showPlanted').addEventListener('click', function() {
+                map.eachLayer(function(layer) {
+                    if (layer instanceof L.Marker) {
+                        const html = layer.options.icon.options.html;
+                        if (html.includes('tree')) {
+                            layer.addTo(map);
+                        }
+                    }
+                });
+            });
+            
+            document.getElementById('resetMap').addEventListener('click', function() {
+                map.setView([-2.5489, 118.0149], 5);
+                markers.forEach(marker => {
+                    marker.addTo(map);
+                });
+            });
+            
+            document.getElementById('myLocation').addEventListener('click', function() {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(function(position) {
+                        const userLocation = [position.coords.latitude, position.coords.longitude];
+                        map.setView(userLocation, 12);
+                        
+                        // Tambahkan marker untuk lokasi pengguna
+                        const userIcon = L.divIcon({
+                            html: `<div style="background-color:#FF9800; width:25px; height:25px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:12px;">
+                                      <i class="fas fa-user"></i>
+                                   </div>`,
+                            className: 'user-marker',
+                            iconSize: [25, 25],
+                            iconAnchor: [12, 12]
+                        });
+                        
+                        L.marker(userLocation, { icon: userIcon })
+                            .addTo(map)
+                            .bindPopup('Lokasi Anda saat ini')
+                            .openPopup();
+                    });
+                } else {
+                    alert("Geolocation tidak didukung oleh browser ini.");
+                }
+            });
+            
+            // Fitur Adopsi Pohon
+            document.getElementById('adoptTreeBtn').addEventListener('click', function() {
+                alert("Fitur Adopsi Pohon akan membuka peta interaktif untuk memilih lokasi penanaman. Klik pada marker lokasi lahan kritis untuk memulai adopsi.");
+                // Fokus ke peta dan zoom ke area Kalimantan
+                map.setView([-2.2080, 113.9138], 7);
+            });
+            
+            // Fitur Laporkan Lahan
+            document.getElementById('reportBtn').addEventListener('click', function() {
+                alert("Fitur pelaporan akan memungkinkan Anda melaporkan lahan kritis di sekitar Anda. Anda akan diarahkan ke form pelaporan.");
+                // Dalam implementasi nyata, ini akan membuka form pelaporan
+            });
+        });
+
+        // Modal functionality
+        const loginModal = document.getElementById('loginModal');
+        const registerModal = document.getElementById('registerModal');
+        const purchaseModal = document.getElementById('purchaseModal');
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const closeModalBtns = document.querySelectorAll('.close-modal');
+        const switchToRegister = document.getElementById('switchToRegister');
+        const switchToLogin = document.getElementById('switchToLogin');
+        const buyButtons = document.querySelectorAll('.btn-buy');
+        
+        // Open login modal
+        loginBtn.addEventListener('click', () => {
+            loginModal.style.display = 'flex';
+        });
+        
+        // Open register modal
+        registerBtn.addEventListener('click', () => {
+            registerModal.style.display = 'flex';
+        });
+        
+        // Switch between login and register modals
+        switchToRegister.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginModal.style.display = 'none';
+            registerModal.style.display = 'flex';
+        });
+        
+        switchToLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            registerModal.style.display = 'none';
+            loginModal.style.display = 'flex';
+        });
+        
+        // Close modals when clicking X
+        closeModalBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                loginModal.style.display = 'none';
+                registerModal.style.display = 'none';
+                purchaseModal.style.display = 'none';
+            });
+        });
+        
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === loginModal) {
+                loginModal.style.display = 'none';
+            }
+            if (e.target === registerModal) {
+                registerModal.style.display = 'none';
+            }
+            if (e.target === purchaseModal) {
+                purchaseModal.style.display = 'none';
+            }
+        });
+        
+        // Handle buy button clicks
+        buyButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const productName = button.getAttribute('data-product');
+                let productPrice = '';
+                
+                // Get price based on product
+                switch(productName) {
+                    case 'Mahoni': productPrice = 'Rp 15.000'; break;
+                    case 'Jati': productPrice = 'Rp 25.000'; break;
+                    case 'Mangrove': productPrice = 'Rp 10.000'; break;
+                    case 'Sengon': productPrice = 'Rp 8.000'; break;
+                }
+                
+                document.getElementById('purchaseDetails').innerHTML = `
+                    <div style="background-color: #E8F5E9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                        <h3 style="margin-bottom: 10px;">${productName}</h3>
+                        <p>Harga per bibit: <strong>${productPrice}</strong></p>
+                        <p>Setelah pembelian, bibit akan ditanam oleh tim kami di lokasi yang Anda pilih. Anda akan mendapatkan update progress penanaman.</p>
+                    </div>
+                `;
+                
+                purchaseModal.style.display = 'flex';
+            });
+        });
+        
+        // Form submissions
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Login berhasil! Mengalihkan ke dashboard...');
+            loginModal.style.display = 'none';
+        });
+        
+        document.getElementById('registerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Pendaftaran berhasil! Silakan login dengan akun Anda.');
+            registerModal.style.display = 'none';
+            loginModal.style.display = 'flex';
+        });
+        
+        document.getElementById('purchaseForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const quantity = document.getElementById('quantity').value;
+            const location = document.getElementById('plantLocation').options[document.getElementById('plantLocation').selectedIndex].text;
+            const payment = document.getElementById('paymentMethod').options[document.getElementById('paymentMethod').selectedIndex].text;
+            
+            alert(`Pembelian berhasil!\n\nDetail:\n- Jumlah: ${quantity} bibit\n- Lokasi: ${location}\n- Pembayaran: ${payment}\n\nAnda akan menerima konfirmasi via email.`);
+            purchaseModal.style.display = 'none';
+        });
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if(targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if(targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Animate stats counter
+        const statsSection = document.getElementById('education');
+        let animated = false;
+        
+        window.addEventListener('scroll', () => {
+            const sectionPosition = statsSection.getBoundingClientRect().top;
+            const screenPosition = window.innerHeight / 1.3;
+            
+            if(sectionPosition < screenPosition && !animated) {
+                const statNumbers = document.querySelectorAll('.number');
+                
+                statNumbers.forEach(number => {
+                    const originalText = number.textContent;
+                    const targetValue = parseInt(originalText.replace(/[^0-9]/g, ''));
+                    let currentValue = 0;
+                    const increment = targetValue / 50;
+                    const timer = setInterval(() => {
+                        currentValue += increment;
+                        if(currentValue >= targetValue) {
+                            clearInterval(timer);
+                            number.textContent = originalText;
+                        } else {
+                            // Format numbers with commas
+                            if(targetValue > 1000) {
+                                number.textContent = Math.floor(currentValue / 1000) + '.' + Math.floor((currentValue % 1000) / 100) + '00+';
+                            } else {
+                                number.textContent = Math.floor(currentValue);
+                            }
+                        }
+                    }, 30);
+                });
+                
+                animated = true;
+            }
+        });
+    </script>
+</body>
+</html>
